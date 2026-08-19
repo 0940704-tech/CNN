@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CNN 數字辨識互動教學網頁</title>
+<style>
+  :root{
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --ink:#172033;
+    --muted:#5b667a;
+    --line:#d8e0ec;
+    --blue:#2454d6;
+    --blue2:#eaf0ff;
+    --green:#087b5b;
+    --green2:#e8f8f2;
+    --orange:#b45309;
+    --orange2:#fff3e2;
+    --purple:#6d28d9;
+    --purple2:#f1eafe;
+    --darkPixel:#1f2937;
+    --lightPixel:#ffffff;
+    --shadow:0 10px 28px rgba(20,30,60,.08);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    background:linear-gradient(180deg,#eef4ff 0%,var(--bg) 220px);
+    color:var(--ink);
+  }
+  header{
+    padding:28px 22px 14px;
+    max-width:1480px;
+    margin:auto;
+  }
+  .hero{
+    background:linear-gradient(135deg,#193c9d,#2454d6 55%,#0f766e);
+    border-radius:24px;
+    padding:26px 30px;
+    color:white;
+    box-shadow:var(--shadow);
+  }
+  h1{margin:0 0 8px;font-size:30px;letter-spacing:.5px}
+  .subtitle{font-size:16px;line-height:1.7;opacity:.94;max-width:1050px}
+  main{max-width:1480px;margin:0 auto 40px;padding:0 22px 36px;}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 18px;}
+  .tab{
+    border:1px solid var(--line);
+    background:white;
+    color:var(--ink);
+    border-radius:999px;
+    padding:10px 14px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 4px 12px rgba(20,30,60,.04);
+  }
+  .tab.active{background:var(--blue);border-color:var(--blue);color:white;}
+  .grid-layout{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start;}
+  @media (max-width: 1080px){.grid-layout{grid-template-columns:1fr}.sticky{position:static!important}}
+  .card{
+    background:var(--card);
+    border:1px solid rgba(216,224,236,.9);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+    margin-bottom:18px;
+  }
+  .sticky{position:sticky;top:14px;}
+  h2{font-size:20px;margin:0 0 12px;color:#102044;display:flex;align-items:center;gap:8px}
+  h3{font-size:17px;margin:4px 0 10px;color:#102044}
+  .small{color:var(--muted);font-size:14px;line-height:1.6}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;background:#f1f5f9;color:#334155;font-size:13px;font-weight:700}
+  .btnbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+  button,.file-label{
+    border:0;
+    border-radius:12px;
+    background:#edf2ff;
+    color:#1e3a8a;
+    font-weight:800;
+    padding:10px 12px;
+    cursor:pointer;
+    transition:.15s transform,.15s background;
+    font-family:inherit;
+  }
+  button:hover,.file-label:hover{transform:translateY(-1px);background:#dfe8ff}
+  button.primary{background:var(--blue);color:white}
+  button.green{background:var(--green);color:white}
+  button.orange{background:#ea580c;color:white}
+  button.gray{background:#e5e7eb;color:#374151}
+  button.digit{min-width:42px;background:#111827;color:white;font-size:18px}
+  button.digit.active{outline:3px solid #60a5fa;outline-offset:2px}
+  .input-grid{
+    display:grid;
+    grid-template-columns:repeat(8,36px);
+    grid-template-rows:repeat(8,36px);
+    gap:4px;
+    padding:10px;
+    background:#e2e8f0;
+    border-radius:16px;
+    width:max-content;
+    margin:auto;
+  }
+  .pixel{
+    width:36px;height:36px;border-radius:8px;
+    border:1px solid rgba(15,23,42,.22);
+    display:grid;place-items:center;
+    font-weight:800;font-size:14px;
+    cursor:pointer;user-select:none;
+    transition:.1s transform,.1s box-shadow;
+  }
+  .pixel:hover{transform:scale(1.05);box-shadow:0 3px 8px rgba(0,0,0,.18)}
+  .pixel.one{background:var(--lightPixel);color:#0f172a}
+  .pixel.zero{background:var(--darkPixel);color:#e5e7eb}
+  .legend{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+  .sw{width:18px;height:18px;border-radius:5px;border:1px solid #cbd5e1}
+  .sw.dark{background:var(--darkPixel)}.sw.light{background:white}
+  .kernel-wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .kernel-card{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:12px;min-width:178px}
+  .kernel-grid{display:grid;grid-template-columns:repeat(3,44px);gap:6px;justify-content:center}
+  .kernel-grid input{width:44px;height:38px;text-align:center;border:1px solid #cbd5e1;border-radius:8px;font-weight:800;font-size:15px;background:white}
+  .feature-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width: 900px){.feature-row{grid-template-columns:1fr}}
+  .matrix{display:grid;gap:3px;justify-content:start;background:#eef2f7;border-radius:14px;padding:8px;overflow:auto;width:max-content;max-width:100%}
+  .matrix.six{grid-template-columns:repeat(6,42px)}
+  .matrix.three{grid-template-columns:repeat(3,54px)}
+  .mcell{
+    min-width:42px;height:34px;border-radius:7px;display:grid;place-items:center;
+    border:1px solid rgba(15,23,42,.12);font-weight:800;font-size:13px;cursor:pointer;
+  }
+  .matrix.three .mcell{min-width:54px;height:42px;font-size:15px}
+  .mcell:hover{outline:2px solid var(--blue);outline-offset:1px}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:white}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:center;vertical-align:middle}
+  th{background:#f1f5f9;color:#0f172a;font-weight:900;position:sticky;top:0}
+  tr:last-child td{border-bottom:none}
+  .bar-wrap{height:18px;background:#e5e7eb;border-radius:999px;overflow:hidden;min-width:120px}
+  .bar{height:100%;background:linear-gradient(90deg,#38bdf8,#2454d6);border-radius:999px}
+  .step-panel{display:none}.step-panel.active{display:block}
+  .formula-box{background:#0f172a;color:#e5e7eb;border-radius:16px;padding:14px;line-height:1.7;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:14px;white-space:pre-wrap;overflow:auto}
+  .note{border-left:5px solid var(--blue);background:var(--blue2);padding:12px 14px;border-radius:12px;margin:10px 0;color:#1e3a8a;line-height:1.65}
+  .note.green{border-left-color:var(--green);background:var(--green2);color:#065f46}
+  .note.orange{border-left-color:var(--orange);background:var(--orange2);color:#92400e}
+  .flat-list{display:flex;flex-wrap:wrap;gap:6px}
+  .flat-item{background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;border-radius:10px;padding:7px 9px;font-weight:800;min-width:52px;text-align:center}
+  .score-big{font-size:34px;font-weight:1000;color:#1e40af;line-height:1.1}
+  .result-card{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:center;background:#eff6ff;border:1px solid #bfdbfe;border-radius:18px;padding:18px;margin-bottom:14px}
+  @media (max-width: 640px){.result-card{grid-template-columns:1fr}.score-big{font-size:28px}}
+  .template-preview{display:grid;grid-template-columns:repeat(8,10px);gap:1px;background:#cbd5e1;width:max-content;padding:3px;border-radius:6px;margin:auto}
+  .mini-px{width:10px;height:10px;border-radius:1px}.mini-px.one{background:white}.mini-px.zero{background:#111827}
+  details{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+  summary{font-weight:900;cursor:pointer;color:#1e3a8a}
+  .inline-input{width:72px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-weight:800;text-align:center;font-family:inherit}
+  .upload{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  input[type=file]{display:none}
+  .danger{color:#b91c1c;font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <h1>CNN 數字辨識互動教學網頁</h1>
+    <div class="subtitle">從 8×8 像素輸入開始，讓學生一步一步看見：輸入影像 → 3×3 卷積核 → 6×6 特徵圖 → 2×2 最大池化 → 3×3 特徵 → 扁平化 → 簡易數字預測。適合在「What is AI」或 CNN 入門課程中展示資料、特徵與輸出之間的關係。</div>
+  </div>
+</header>
+<main>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-step="0">① 輸入 8×8</button>
+    <button class="tab" data-step="1">② 3×3 卷積核</button>
+    <button class="tab" data-step="2">③ 6×6 特徵圖</button>
+    <button class="tab" data-step="3">④ 最大池化</button>
+    <button class="tab" data-step="4">⑤ 扁平化</button>
+    <button class="tab" data-step="5">⑥ 數字預測</button>
+  </div>
+
+  <div class="grid-layout">
+    <aside class="sticky">
+      <div class="card">
+        <h2>輸入區：8×8 像素</h2>
+        <div class="small">點擊格子可切換 0 / 1。依原 Excel 教學設定：<b>0 = 深色底</b>，<b>1 = 白色</b>。</div>
+        <div class="btnbar" id="digitButtons"></div>
+        <div id="inputGrid" class="input-grid"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="sw dark"></span>0：深色</span>
+          <span class="legend-item"><span class="sw light"></span>1：白色</span>
+        </div>
+        <div class="btnbar">
+          <button class="primary" id="runAllBtn">重新計算全部</button>
+          <button class="gray" id="clearBtn">清空</button>
+          <button class="gray" id="invertBtn">0/1 反轉</button>
+        </div>
+        <div class="upload">
+          <label class="file-label" for="fileInput">匯入 CSV/TXT 8×8</label>
+          <input type="file" id="fileInput" accept=".csv,.txt" />
+          <button class="gray" id="copyBtn">複製目前 8×8</button>
+        </div>
+        <div class="small" style="margin-top:8px">CSV/TXT 格式：8列，每列8個 0/1，可用逗號、空白或連續 01010101。</div>
+      </div>
+
+      <div class="card">
+        <h2>兩組 3×3 卷積核</h2>
+        <div class="small">學生可以改權重，觀察特徵圖與預測結果如何改變。</div>
+        <div class="kernel-wrap">
+          <div class="kernel-card">
+            <h3>卷積核 A：橫線特徵</h3>
+            <div class="kernel-grid" id="kernel1"></div>
+          </div>
+          <div class="kernel-card">
+            <h3>卷積核 B：左側／角落特徵</h3>
+            <div class="kernel-grid" id="kernel2"></div>
+          </div>
+        </div>
+        <div class="btnbar">
+          <button class="green" id="resetKernelBtn">載入原 Excel 權重</button>
+          <button class="orange" id="edgeKernelBtn">改成邊緣偵測</button>
+        </div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="step-panel active" id="step0">
+        <div class="card">
+          <h2>① 輸入 8×8 像素資料</h2>
+          <div class="note">CNN 的第一步是把圖片變成數字矩陣。在這個簡化模型中，數字圖片只有 8×8，共 64 個像素，每一格只能是 0 或 1。</div>
+          <div class="table-wrap">
+            <table id="inputTable"></table>
+          </div>
+          <details open>
+            <summary>課堂說明</summary>
+            <p class="small">這裡的 8×8 表格就是「資料」。同樣都是數字 0，不同學生點出來的形狀可能不完全一樣，這會讓後面的特徵值不同，也會影響 AI 的預測結果。</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step1">
+        <div class="card">
+          <h2>② 3×3 卷積核如何掃描圖片</h2>
+          <div class="note orange">卷積核像一個小型放大鏡，每次看 3×3 的小區塊，將「像素值 × 權重」後全部相加，得到一個特徵分數。</div>
+          <div class="formula-box" id="convFormula"></div>
+          <details open>
+            <summary>計算公式</summary>
+            <p class="small">假設目前 3×3 圖片區塊為 X，卷積核為 K：</p>
+            <div class="formula-box">卷積值 = X₁₁×K₁₁ + X₁₂×K₁₂ + X₁₃×K₁₃
+       + X₂₁×K₂₁ + X₂₂×K₂₂ + X₂₃×K₂₃
+       + X₃₁×K₃₁ + X₃₂×K₃₂ + X₃₃×K₃₃</div>
+          </details>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step2">
+        <div class="card">
+          <h2>③ 產生兩張 6×6 特徵圖</h2>
+          <div class="small">8×8 圖片用 3×3 卷積核掃描時，能移動的位置是 6×6，因此每個卷積核會產生一張 6×6 特徵圖。點擊任一特徵格，可查看該格的計算過程。</div>
+          <div class="feature-row">
+            <div>
+              <h3>特徵圖 A</h3>
+              <div class="matrix six" id="feature1"></div>
+            </div>
+            <div>
+              <h3>特徵圖 B</h3>
+              <div class="matrix six" id="feature2"></div>
+            </div>
+          </div>
+          <div class="note">特徵圖數值越高，代表該區域越符合該卷積核正在尋找的形狀特徵。</div>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step3">
+        <div class="card">
+          <h2>④ 最大池化：從 6×6 壓縮成 3×3</h2>
+          <div class="note green">最大池化會把每個 2×2 區塊中最大的數值留下。它可以保留重要特徵，同時減少資料量。</div>
+          <div class="feature-row">
+            <div>
+              <h3>池化後 A：3×3</h3>
+              <div class="matrix three" id="pool1"></div>
+            </div>
+            <div>
+              <h3>池化後 B：3×3</h3>
+              <div class="matrix three" id="pool2"></div>
+            </div>
+          </div>
+          <details open>
+            <summary>最大池化公式</summary>
+            <div class="formula-box">池化值 = MAX(2×2 區塊中的四個數字)
+例如：MAX(3, 1, 2, 5) = 5</div>
+          </details>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step4">
+        <div class="card">
+          <h2>⑤ 扁平化：把兩張 3×3 表格排成一列</h2>
+          <div class="small">兩張 3×3 特徵表共有 18 個數字。扁平化就是把它們接成一串特徵向量，供後續分類器使用。</div>
+          <div class="flat-list" id="flatList"></div>
+          <div class="note orange">本教學為了讓 7–10 年級學生容易理解，先省略真正 CNN 後面的隱藏層與全連接層，改用「與 0–9 樣本特徵的距離」做簡易預測。</div>
+        </div>
+      </div>
+
+      <div class="step-panel" id="step5">
+        <div class="card">
+          <h2>⑥ 簡易數字預測</h2>
+          <div class="result-card">
+            <div>
+              <div class="small">目前預測</div>
+              <div class="score-big" id="predictionBig">-</div>
+            </div>
+            <div class="small">系統會先把學生輸入的圖形轉成 18 個特徵值，再與 0–9 的內建樣本做比較。距離越小，代表越相似；最後用 Softmax 轉成機率。</div>
+          </div>
+          <div class="table-wrap">
+            <table id="predictionTable"></table>
+          </div>
+          <details open>
+            <summary>預測方式公式</summary>
+            <div class="formula-box">距離 = √Σ(學生特徵ᵢ - 樣本特徵ᵢ)²
+分數 = -距離
+P(某數字) = e^分數 ÷ 所有數字 e^分數 的總和</div>
+            <p class="small">這裡是教學用的簡化分類方式，目的在於讓學生看懂「特徵值如何影響輸出」。真正 CNN 通常會把扁平化後的特徵送入全連接層，再透過 Softmax 輸出 0–9 的機率。</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>教師引導重點</h2>
+        <ol class="small">
+          <li><b>資料輸入：</b>同一個數字可以有不同寫法，這就是資料多樣性。</li>
+          <li><b>卷積核：</b>卷積核不是直接看整張圖，而是尋找局部特徵，例如橫線、直線、角落。</li>
+          <li><b>特徵圖：</b>特徵圖顯示每個位置有多符合卷積核。</li>
+          <li><b>最大池化：</b>留下最明顯的特徵，降低資料量。</li>
+          <li><b>扁平化與預測：</b>把抽出的特徵變成一串數字，再根據特徵推測最可能的答案。</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const defaultKernels = [
+  [[0,0,0],[1,1,1],[0,0,0]],
+  [[1,0,0],[1,0,0],[1,1,0]]
+];
+const edgeKernels = [
+  [[-1,-1,-1],[0,0,0],[1,1,1]],
+  [[-1,0,1],[-1,0,1],[-1,0,1]]
+];
+const templates = {
+  0:[[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,0,0]],
+  1:[[0,0,0,1,1,0,0,0],[0,0,1,1,1,0,0,0],[0,1,0,1,1,0,0,0],[0,0,0,1,1,0,0,0],[0,0,0,1,1,0,0,0],[0,0,0,1,1,0,0,0],[0,0,0,1,1,0,0,0],[0,1,1,1,1,1,0,0]],
+  2:[[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[0,0,0,0,0,1,1,0],[0,0,0,0,1,1,0,0],[0,0,0,1,1,0,0,0],[0,0,1,1,0,0,0,0],[0,1,1,0,0,0,0,0],[0,1,1,1,1,1,1,0]],
+  3:[[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[0,0,0,0,0,1,1,0],[0,0,0,1,1,1,0,0],[0,0,0,0,0,1,1,0],[0,0,0,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,0,0]],
+  4:[[0,0,0,0,1,1,0,0],[0,0,0,1,1,1,0,0],[0,0,1,1,1,1,0,0],[0,1,1,0,1,1,0,0],[0,1,1,1,1,1,1,0],[0,0,0,0,1,1,0,0],[0,0,0,0,1,1,0,0],[0,0,0,0,1,1,0,0]],
+  5:[[0,1,1,1,1,1,1,0],[0,1,1,0,0,0,0,0],[0,1,1,0,0,0,0,0],[0,1,1,1,1,1,0,0],[0,0,0,0,0,1,1,0],[0,0,0,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,0,0]],
+  6:[[0,0,1,1,1,1,0,0],[0,1,1,0,0,0,0,0],[0,1,1,0,0,0,0,0],[0,1,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,0,0]],
+  7:[[0,1,1,1,1,1,1,0],[0,0,0,0,0,1,1,0],[0,0,0,0,1,1,0,0],[0,0,0,1,1,0,0,0],[0,0,1,1,0,0,0,0],[0,0,1,1,0,0,0,0],[0,0,1,1,0,0,0,0],[0,0,1,1,0,0,0,0]],
+  8:[[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,0,0]],
+  9:[[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,1,0],[0,0,0,0,0,1,1,0],[0,0,0,0,1,1,0,0],[0,0,1,1,1,0,0,0]]
+};
+let pixels = clone(templates[0]);
+let kernels = clone(defaultKernels);
+let featureMaps = [];
+let pooledMaps = [];
+let flatVector = [];
+let selectedDigit = 0;
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+function fmt(v){ return Number.isInteger(v) ? String(v) : Number(v).toFixed(2).replace(/\.00$/,''); }
+function renderDigitButtons(){
+  const wrap = document.getElementById('digitButtons');
+  wrap.innerHTML='';
+  Object.keys(templates).forEach(d=>{
+    const b=document.createElement('button');
+    b.className='digit'+(Number(d)===selectedDigit?' active':'');
+    b.textContent=d;
+    b.title=`載入數字 ${d}`;
+    b.onclick=()=>{selectedDigit=Number(d); pixels=clone(templates[d]); renderAll();};
+    wrap.appendChild(b);
+  });
+}
+function renderInputGrid(){
+  const el=document.getElementById('inputGrid');
+  el.innerHTML='';
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const cell=document.createElement('div');
+    cell.className='pixel '+(pixels[r][c]?'one':'zero');
+    cell.textContent=pixels[r][c];
+    cell.onclick=()=>{ pixels[r][c]=pixels[r][c]?0:1; selectedDigit=null; renderAll(); };
+    el.appendChild(cell);
+  }
+}
+function renderInputTable(){
+  const table=document.getElementById('inputTable');
+  let html='<tr><th></th>'+Array.from({length:8},(_,i)=>`<th>欄${i+1}</th>`).join('')+'</tr>';
+  for(let r=0;r<8;r++){
+    html += `<tr><th>列${r+1}</th>` + pixels[r].map(v=>`<td>${v}</td>`).join('') + '</tr>';
+  }
+  table.innerHTML=html;
+}
+function renderKernels(){
+  ['kernel1','kernel2'].forEach((id,idx)=>{
+    const el=document.getElementById(id); el.innerHTML='';
+    for(let r=0;r<3;r++) for(let c=0;c<3;c++){
+      const inp=document.createElement('input');
+      inp.type='number'; inp.step='0.5'; inp.value=kernels[idx][r][c];
+      inp.oninput=()=>{ kernels[idx][r][c]=parseFloat(inp.value)||0; computeAndRender(); };
+      el.appendChild(inp);
+    }
+  });
+}
+function convolve(img,kernel){
+  const out=[];
+  for(let r=0;r<6;r++){
+    const row=[];
+    for(let c=0;c<6;c++){
+      let sum=0;
+      for(let kr=0;kr<3;kr++) for(let kc=0;kc<3;kc++) sum += img[r+kr][c+kc]*kernel[kr][kc];
+      row.push(sum);
+    }
+    out.push(row);
+  }
+  return out;
+}
+function maxPool(map){
+  const out=[];
+  for(let r=0;r<3;r++){
+    const row=[];
+    for(let c=0;c<3;c++){
+      const r0=r*2,c0=c*2;
+      row.push(Math.max(map[r0][c0],map[r0][c0+1],map[r0+1][c0],map[r0+1][c0+1]));
+    }
+    out.push(row);
+  }
+  return out;
+}
+function flatten(pools){
+  return [...pools[0].flat(), ...pools[1].flat()];
+}
+function colorFor(val,min,max){
+  if(max===min) return '#ffffff';
+  const t=(val-min)/(max-min);
+  const hue=220 - t*180;
+  const light=92 - t*35;
+  return `hsl(${hue} 88% ${light}%)`;
+}
+function renderMatrix(id,map,type,which){
+  const el=document.getElementById(id); el.innerHTML='';
+  const vals=map.flat(); const min=Math.min(...vals), max=Math.max(...vals);
+  map.forEach((row,r)=>row.forEach((v,c)=>{
+    const cell=document.createElement('div');
+    cell.className='mcell';
+    cell.textContent=fmt(v);
+    cell.style.background=colorFor(v,min,max);
+    cell.style.color=((max!==min && (v-min)/(max-min)>0.55)?'#fff':'#0f172a');
+    if(type==='feature') cell.onclick=()=>showConvFormula(which,r,c);
+    el.appendChild(cell);
+  }));
+}
+function showConvFormula(which,r,c){
+  const kernel=kernels[which];
+  let parts=[];
+  let sum=0;
+  for(let kr=0;kr<3;kr++){
+    let line=[];
+    for(let kc=0;kc<3;kc++){
+      const x=pixels[r+kr][c+kc], k=kernel[kr][kc], p=x*k;
+      sum+=p; line.push(`${x}×${k}`);
+    }
+    parts.push(line.join(' + '));
+  }
+  const label=which===0?'A':'B';
+  document.getElementById('convFormula').textContent = `卷積核 ${label}，特徵圖位置：第 ${r+1} 列、第 ${c+1} 欄\n\n`+
+    parts.join('\n+ ') + `\n= ${fmt(sum)}\n\n這個數字會填入 6×6 特徵圖中的該位置。`;
+}
+function templateFeatureVector(digit){
+  const img=templates[digit];
+  const fmap=[convolve(img,kernels[0]), convolve(img,kernels[1])];
+  const pools=[maxPool(fmap[0]), maxPool(fmap[1])];
+  return flatten(pools);
+}
+function softmax(scores){
+  const m=Math.max(...scores);
+  const ex=scores.map(s=>Math.exp(s-m));
+  const total=ex.reduce((a,b)=>a+b,0);
+  return ex.map(e=>e/total);
+}
+function predict(){
+  const rows=[];
+  for(let d=0;d<=9;d++){
+    const tv=templateFeatureVector(d);
+    const dist=Math.sqrt(flatVector.reduce((sum,v,i)=>sum+(v-tv[i])**2,0));
+    rows.push({digit:d, dist, score:-dist});
+  }
+  const probs=softmax(rows.map(r=>r.score));
+  rows.forEach((r,i)=>r.prob=probs[i]);
+  rows.sort((a,b)=>b.prob-a.prob);
+  return rows;
+}
+function renderPrediction(){
+  const rows=predict();
+  document.getElementById('predictionBig').textContent=rows[0].digit;
+  const table=document.getElementById('predictionTable');
+  let html='<tr><th>排名</th><th>樣本</th><th>數字</th><th>特徵距離</th><th>預測機率</th><th>機率長條</th></tr>';
+  rows.forEach((r,i)=>{
+    html+=`<tr><td>${i+1}</td><td>${miniTemplate(r.digit)}</td><td style="font-size:24px;font-weight:1000">${r.digit}</td><td>${r.dist.toFixed(2)}</td><td>${(r.prob*100).toFixed(1)}%</td><td><div class="bar-wrap"><div class="bar" style="width:${Math.max(2,r.prob*100)}%"></div></div></td></tr>`;
+  });
+  table.innerHTML=html;
+}
+function miniTemplate(d){
+  return `<div class="template-preview">${templates[d].flat().map(v=>`<span class="mini-px ${v?'one':'zero'}"></span>`).join('')}</div>`;
+}
+function renderFlat(){
+  const el=document.getElementById('flatList');
+  el.innerHTML=flatVector.map((v,i)=>`<span class="flat-item">x${i+1}=${fmt(v)}</span>`).join('');
+}
+function computeAndRender(){
+  featureMaps=[convolve(pixels,kernels[0]), convolve(pixels,kernels[1])];
+  pooledMaps=[maxPool(featureMaps[0]), maxPool(featureMaps[1])];
+  flatVector=flatten(pooledMaps);
+  renderMatrix('feature1',featureMaps[0],'feature',0);
+  renderMatrix('feature2',featureMaps[1],'feature',1);
+  renderMatrix('pool1',pooledMaps[0],'pool',0);
+  renderMatrix('pool2',pooledMaps[1],'pool',1);
+  renderFlat();
+  renderPrediction();
+  showConvFormula(0,0,0);
+}
+function renderAll(){
+  renderDigitButtons();
+  renderInputGrid();
+  renderInputTable();
+  renderKernels();
+  computeAndRender();
+}
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('step'+tab.dataset.step).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+document.getElementById('runAllBtn').onclick=renderAll;
+document.getElementById('clearBtn').onclick=()=>{ pixels=Array.from({length:8},()=>Array(8).fill(0)); selectedDigit=null; renderAll(); };
+document.getElementById('invertBtn').onclick=()=>{ pixels=pixels.map(row=>row.map(v=>v?0:1)); selectedDigit=null; renderAll(); };
+document.getElementById('resetKernelBtn').onclick=()=>{ kernels=clone(defaultKernels); renderAll(); };
+document.getElementById('edgeKernelBtn').onclick=()=>{ kernels=clone(edgeKernels); renderAll(); };
+document.getElementById('copyBtn').onclick=async()=>{
+  const txt=pixels.map(r=>r.join(',')).join('\n');
+  try{ await navigator.clipboard.writeText(txt); alert('已複製 8×8 資料，可貼到記事本或試算表。'); }
+  catch(e){ prompt('請手動複製：',txt); }
+};
+document.getElementById('fileInput').addEventListener('change', async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const text=await file.text();
+  const lines=text.trim().split(/\r?\n/).filter(Boolean);
+  const arr=[];
+  for(const line of lines.slice(0,8)){
+    let vals=[];
+    if(/[ ,\t]/.test(line)) vals=line.trim().split(/[ ,\t]+/).map(x=>Number(x));
+    else vals=line.trim().split('').map(x=>Number(x));
+    arr.push(vals.slice(0,8).map(v=>v?1:0));
+  }
+  if(arr.length!==8 || arr.some(r=>r.length!==8)){ alert('格式需要是 8列×8欄的 0/1 資料。'); return; }
+  pixels=arr; selectedDigit=null; renderAll();
+});
+renderAll();
+</script>
+</body>
+</html>
